@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Relacionamento · FGV DICOM · 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Georgia',serif;background:#F8F6F1;color:#1A1A1A;font-size:14px}
+
+/* NAV */
+.topnav{position:sticky;top:0;z-index:100;background:#1B2A4A;border-bottom:2px solid #B5976A;display:flex;align-items:center;gap:0;flex-wrap:wrap;padding:0 12px}
+.topnav-logo{color:#B5976A;font-size:11px;letter-spacing:1.5px;font-weight:bold;font-family:Calibri,sans-serif;padding:10px 12px 10px 0;border-right:1px solid #2E4268;margin-right:8px;white-space:nowrap}
+.topnav a{color:#7A9AB5;font-size:11px;padding:10px 10px;text-decoration:none;font-family:Calibri,sans-serif;letter-spacing:.5px;white-space:nowrap;transition:color .2s}
+.topnav a:hover{color:#B5976A}
+.topnav a.active{color:#B5976A;border-bottom:2px solid #B5976A}
+
+/* SECTIONS */
+.section{padding:32px 28px;max-width:1200px;margin:0 auto}
+.section-title{font-size:22px;font-weight:bold;color:#1A1A1A;margin-bottom:6px}
+.section-rule{height:3px;width:80px;border-radius:2px;margin-bottom:16px}
+.section-sub{font-size:11px;color:#888;margin-bottom:20px;font-family:Calibri,sans-serif;letter-spacing:.5px}
+
+/* CAPA */
+#capa{background:#1B2A4A;padding:0}
+.capa-label{font-size:11px;letter-spacing:3px;color:#B5976A;font-weight:bold;font-family:Calibri,sans-serif;margin-bottom:32px}
+.capa-label span{display:inline-block;width:40px;height:2px;background:#B5976A;vertical-align:middle;margin-right:10px}
+.capa-h1{font-size:72px;color:#fff;line-height:1.05;margin-bottom:10px}
+.capa-h1 em{color:#B5976A;font-style:italic}
+.capa-desc{font-size:16px;color:#7A9AB5;max-width:560px;margin:22px 0 36px;line-height:1.8;font-family:Calibri,sans-serif}
+.capa-meta{font-size:13px;color:#4A6080;font-family:Calibri,sans-serif;margin-top:10px}
+.capa-stats{display:flex;gap:20px;margin-top:32px}
+.capa-stat{background:#243554;border-left:4px solid #B5976A;padding:16px 22px}
+.capa-stat-n{font-size:40px;font-weight:bold;color:#fff;font-family:Georgia,serif;line-height:1}
+.capa-stat-lbl{font-size:11px;color:#7A9AB5;letter-spacing:1px;font-family:Calibri,sans-serif;margin-top:4px}
+.capa-fgv{font-size:28px;font-weight:bold;color:#fff;font-family:Georgia,serif;margin-top:32px}
+
+/* OBSERVACOES */
+#obs{background:#F8F6F1}
+.obs-item{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start}
+.obs-num{background:#1B2A4A;color:#B5976A;font-size:14px;font-weight:bold;font-family:Georgia,serif;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:2px}
+.obs-text{font-size:12px;color:#444;line-height:1.8;font-family:Calibri,sans-serif;padding-top:8px}
+
+/* MAPA BOLAS */
+#mapa{background:#1B2A4A;padding:0}
+/* area detail panel */
+#area-panel{position:fixed;right:0;top:0;width:340px;height:100vh;background:#fff;z-index:9999;
+  transform:translateX(100%);transition:transform .3s ease;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:-6px 0 32px rgba(0,0,0,.18)}
+#area-panel.open{transform:translateX(0)}
+.ap-header{padding:18px 18px 14px;border-bottom:1px solid #DEDBD3;background:#1B2A4A;flex-shrink:0}
+.ap-close{float:right;background:none;border:none;color:#B5976A;font-size:20px;cursor:pointer;line-height:1;padding:0 0 0 8px}
+.ap-nivel{font-size:9px;letter-spacing:2px;font-weight:bold;font-family:Calibri,sans-serif;margin-bottom:6px}
+.ap-name{font-size:20px;font-weight:bold;font-family:Georgia,serif;color:#fff;line-height:1.2}
+.ap-body{padding:16px 18px;overflow-y:auto;flex:1}
+.ap-row{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #F0EDE6}
+.ap-row:last-child{border-bottom:none}
+.ap-label{font-size:9px;letter-spacing:1.5px;color:#B5976A;font-weight:bold;font-family:Calibri,sans-serif;margin-bottom:4px}
+.ap-value{font-size:12px;color:#333;font-family:Calibri,sans-serif;line-height:1.7}
+.ap-estrategia{background:#F8F6F1;border-left:3px solid #B5976A;padding:10px 12px;border-radius:0 6px 6px 0;font-size:12px;color:#444;font-family:Calibri,sans-serif;line-height:1.7;font-style:italic}
+#panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9998;display:none}
+#panel-overlay.open{display:block}
+
+/* VERTICAL SECTIONS */
+.vert-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.vert-badge{background:#1B2A4A;padding:10px 16px;display:inline-flex;align-items:center;gap:10px;border-radius:4px}
+.vert-badge-num{font-size:28px;font-weight:bold;font-family:Georgia,serif}
+.vert-badge-lbl{font-size:10px;color:#fff;line-height:1.4;font-family:Calibri,sans-serif}
+.dist-bar{display:flex;height:46px;border-radius:4px;overflow:hidden;margin-bottom:20px}
+.dist-seg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;font-family:Georgia,serif}
+.equipe-box{background:#fff;border:1px solid #DEDBD3;border-radius:8px;padding:14px 16px;margin-bottom:20px}
+.equipe-title{font-size:9px;letter-spacing:2px;color:#B5976A;font-weight:bold;font-family:Calibri,sans-serif;margin-bottom:8px}
+.equipe-list{display:flex;flex-wrap:wrap;gap:6px}
+.equipe-pill{background:#F0EDE6;color:#444;font-size:10px;padding:3px 10px;border-radius:20px;font-family:Calibri,sans-serif}
+.equipe-pill.gerente{background:#1B2A4A;color:#B5976A;font-weight:bold}
+
+
+.dist-legend{display:flex;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #E8E4DC;border-radius:6px;padding:8px 12px;margin-bottom:8px}
+.dist-legend-item{display:flex;align-items:center;gap:5px;font-size:9.5px;font-family:Calibri,sans-serif;color:#444}
+.dist-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+/* AREA CARDS */
+.nivel-section{margin-bottom:28px}
+.nivel-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #DEDBD3}
+.nivel-ball{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;font-family:Calibri,sans-serif;flex-shrink:0;border:2px solid transparent}
+.nivel-name{font-size:15px;font-weight:bold;font-family:Georgia,serif}
+.nivel-count{font-size:11px;color:#888;font-family:Calibri,sans-serif;margin-left:auto}
+.area-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.area-card{background:#fff;border:1px solid #DEDBD3;border-radius:8px;padding:12px 14px;border-left:4px solid transparent;cursor:pointer;transition:box-shadow .15s}
+.area-card:hover{box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.area-card-name{font-size:13px;font-weight:bold;font-family:Georgia,serif;color:#1A1A1A;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.area-card-size{font-size:9px;font-family:Calibri,sans-serif;padding:2px 6px;border-radius:3px;background:#F0EDE6;color:#666}
+.area-card-focal{font-size:9.5px;color:#888;font-family:Calibri,sans-serif;margin-bottom:5px}
+.area-card-focal strong{color:#555}
+.area-card-obs{font-size:10px;color:#666;font-family:Calibri,sans-serif;line-height:1.6;margin-bottom:5px}
+.area-card-atend{font-size:9px;color:#B5976A;font-family:Calibri,sans-serif}
+.area-card-nf{font-size:9px;color:#B5976A;font-family:Calibri,sans-serif;font-weight:bold}
+.area-card-estrategia{margin-top:7px;padding-top:7px;border-top:1px dashed #DEDBD3;font-size:10px;color:#444;font-family:Calibri,sans-serif;line-height:1.5;font-style:italic;border-left:3px solid #B5976A;padding-left:8px;margin-left:-4px}
+
+/* SEM RELAC */
+.sem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sem-chip{background:#F0EDE6;border:1px solid #DEDBD3;border-radius:6px;padding:8px;text-align:center;font-size:11px;font-family:Calibri,sans-serif;color:#666}
+
+/* SECTION DIVIDERS */
+.vert-divider{background:#1B2A4A;padding:12px 28px;display:flex;align-items:center;gap:14px}
+.vert-divider h2{font-size:18px;color:#fff;font-family:Georgia,serif}
+.vert-divider-badge{background:#B5976A;color:#1B2A4A;font-size:9px;font-weight:bold;padding:3px 10px;border-radius:3px;font-family:Calibri,sans-serif;letter-spacing:1px}
+
+/* CONSOLIDADO */
+.consol-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.consol-card{background:#fff;border:1px solid #DEDBD3;border-radius:8px;padding:16px}
+.consol-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.consol-ball{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-family:Georgia,serif;flex-shrink:0;border:2px solid transparent}
+.consol-info{}
+.consol-lbl{font-size:10px;font-weight:bold;font-family:Georgia,serif;color:#1A1A1A}
+.consol-pct{font-size:9px;color:#999;font-family:Calibri,sans-serif}
+.pbar-bg{height:8px;background:#EEECE6;border-radius:4px;overflow:hidden}
+.pbar-fill{height:8px;border-radius:4px}
+.callout{background:#1B2A4A;padding:12px 16px;border-radius:4px;border-left:3px solid #B5976A}
+.callout p{font-size:10px;color:#B5976A;font-family:Calibri,sans-serif;line-height:1.8}
+
+/* FOOTER */
+.footer{background:#1B2A4A;padding:20px 28px;text-align:center;border-top:2px solid #B5976A}
+.footer p{font-size:9px;color:#4A6080;font-family:Calibri,sans-serif;letter-spacing:1px}
+
+/* BUBBLE MAP PANEL */
+.bubble-panel-inner{max-width:1200px;margin:0 auto;padding:24px 28px 20px}
+.bubble-panel-title{font-size:22px;font-weight:bold;color:#fff;margin-bottom:6px;font-family:'Georgia',serif}
+.bubble-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.bubble-legend-item{display:flex;align-items:center;gap:6px;font-size:10px;color:#7A9AB5;font-family:Calibri,sans-serif}
+.bubble-legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.bubble-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.bubble-filter-label{font-size:11px;color:#7A9AB5;font-family:Calibri,sans-serif;margin-right:4px}
+.bubble-filter-btn{padding:5px 12px;border-radius:20px;border:1px solid #2E4268;background:#1B2A4A;font-size:11px;font-weight:500;cursor:pointer;transition:all .2s;color:#7A9AB5;font-family:Calibri,sans-serif}
+.bubble-filter-btn:hover,.bubble-filter-btn.active{background:#B5976A;color:#1B2A4A;border-color:#B5976A;font-weight:bold}
+.bubble-map-container{background:#162038;border:1px solid #2E4268;border-radius:12px;padding:28px;overflow-x:auto}
+.bubble-map{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.bubble-vertical{flex:1;min-width:280px}
+.bubble-vertical-title{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#7A9AB5;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #2E4268;font-family:Calibri,sans-serif}
+.bubble-grid{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.bubble{border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:transform .2s,box-shadow .2s;flex-shrink:0}
+.bubble:hover{transform:scale(1.12);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.bubble-label{font-size:9px;font-weight:700;text-align:center;padding:2px;line-height:1.2;color:#fff;font-family:Calibri,sans-serif;pointer-events:none;max-width:90%;overflow:hidden;word-break:break-word;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.bubble-tooltip{position:fixed;background:#fff;border:1px solid #DEDBD3;border-radius:8px;padding:12px 14px;font-size:11px;color:#333;font-family:Calibri,sans-serif;z-index:9999;pointer-events:none;max-width:240px;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none}
+.bubble-tooltip.visible{display:block}
+.bubble-tt-name{font-weight:bold;font-size:13px;color:#1B2A4A;margin-bottom:6px}
+.bubble-tt-nivel{font-size:10px;font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.bubble-tt-row{display:flex;gap:6px;margin-bottom:3px;font-size:10px}
+.bubble-tt-label{color:#B5976A;font-weight:bold;min-width:60px}
+.bubble-tt-obs{font-size:10px;color:#666;margin-top:8px;border-top:1px solid #eee;padding-top:6px;font-style:italic;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="topnav-logo">DICOM · MAPA 2026</div>
+  <a href="#capa">Início</a>
+  <a href="#mapa">Mapa Visual</a>
+  <a href="#rj">Vertical RJ</a>
+  <a href="#sp">Vertical SP</a>
+  <a href="#df">Vertical BSB</a>
+  <a href="#ide">Vertical IDE</a>
+  <a href="#consolidado">Consolidado</a>
+</nav>
+
+<!-- AREA DETAIL PANEL -->
+<div id="panel-overlay"></div>
+<div id="area-panel">
+  <div class="ap-header">
+    <button class="ap-close" id="ap-close-btn">✕</button>
+    <div class="ap-nivel" id="ap-nivel"></div>
+    <div class="ap-name" id="ap-name"></div>
+  </div>
+  <div class="ap-body">
+    <div class="ap-row"><div class="ap-label">VERTICAL</div><div class="ap-value" id="ap-vertical"></div></div>
+    <div class="ap-row"><div class="ap-label">ATENDIMENTO DICOM</div><div class="ap-value" id="ap-atend"></div></div>
+    <div class="ap-row"><div class="ap-label">PONTOS FOCAIS</div><div class="ap-value" id="ap-focal"></div></div>
+    <div class="ap-row"><div class="ap-label">Nº IDEAL DE FOCAIS</div><div class="ap-value" id="ap-nfocal"></div></div>
+    <div class="ap-row"><div class="ap-label">OBSERVAÇÃO</div><div class="ap-value" id="ap-obs"></div></div>
+  </div>
+</div>
+
+
+<!-- ════════ CAPA ════════ -->
+<div id="capa" style="background:#1B2A4A">
+  <div style="max-width:1400px;margin:0 auto;display:flex;align-items:stretch;min-height:420px;gap:0">
+    <div style="flex:1;padding:80px 64px 80px">
+      <div class="capa-label"><span></span>PLANEJAMENTO & GESTÃO</div>
+      <div class="capa-h1">Mapa de<br><em>Relacionamento</em></div>
+      <div class="capa-desc">Mapeamento estratégico de pontos focais, classificação de relacionamento e observações por vertical de atendimento</div>
+      <div style="width:80px;height:1px;background:#B5976A;margin-bottom:10px"></div>
+      <div class="capa-meta">2026 &nbsp;·&nbsp; Verticais: RJ · SP · BSB · IDE</div>
+    </div>
+    <div style="width:300px;padding:60px 36px;display:flex;flex-direction:column;justify-content:center;gap:18px;border-left:1px solid #2E4268">
+      <div class="capa-stat"><div class="capa-stat-n" style="color:#2E9B6E">55</div><div class="capa-stat-lbl">ÁREAS · RJ</div></div>
+      <div class="capa-stat"><div class="capa-stat-n" style="color:#4A8FC4">57</div><div class="capa-stat-lbl">ÁREAS · SP</div></div>
+      <div class="capa-stat"><div class="capa-stat-n" style="color:#8B7EC8">9</div><div class="capa-stat-lbl">ÁREAS · BSB</div></div>
+      <div class="capa-stat"><div class="capa-stat-n" style="color:#B5976A">19</div><div class="capa-stat-lbl">ÁREAS · IDE</div></div>
+      <div class="capa-stat" style="border-left-color:#fff"><div class="capa-stat-n">140</div><div class="capa-stat-lbl">TOTAL DE ÁREAS</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MAPA VISUAL ════════ -->
+<div id="mapa">
+  <div class="bubble-panel-inner">
+    <div class="bubble-panel-title">Mapa de Relacionamento por Vertical</div>
+    <div class="bubble-legend">
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#2E9B6E"></div>Muito Parceiro</div>
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#4A8FC4"></div>Parceiro</div>
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#8B7EC8"></div>Neutro</div>
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#D45A30"></div>Difícil</div>
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#C84040"></div>Problemático</div>
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#909090"></div>Sem relacionamento</div>
+    </div>
+    <div class="bubble-controls">
+      <span class="bubble-filter-label">Filtrar:</span>
+      <button class="bubble-filter-btn active" onclick="filterBubbles('all', this)">Todos</button>
+      <button class="bubble-filter-btn" onclick="filterBubbles('Muito Parceiro', this)">Muito Parceiro</button>
+      <button class="bubble-filter-btn" onclick="filterBubbles('Parceiro', this)">Parceiro</button>
+      <button class="bubble-filter-btn" onclick="filterBubbles('Neutro', this)">Neutro</button>
+      <button class="bubble-filter-btn" onclick="filterBubbles('Difícil', this)">Difícil</button>
+      <button class="bubble-filter-btn" onclick="filterBubbles('Problemático', this)">Problemático</button>
+      <button class="bubble-filter-btn" onclick="filterBubbles('Sem relacionamento', this)">Sem relacionamento</button>
+    </div>
+    <div class="bubble-map-container">
+      <div class="bubble-map" id="bubble-map-panel">
+        <!-- Vertical RJ -->
+        <div class="bubble-vertical">
+          <div class="bubble-vertical-title">Unidades e Escolas · RJ</div>
+          <div class="bubble-grid" id="bv-rj"></div>
+        </div>
+        <!-- Vertical SP -->
+        <div class="bubble-vertical">
+          <div class="bubble-vertical-title">Unidades e Escolas · SP</div>
+          <div class="bubble-grid" id="bv-sp"></div>
+        </div>
+        <!-- Vertical IDE -->
+        <div class="bubble-vertical">
+          <div class="bubble-vertical-title">Vertical IDE</div>
+          <div class="bubble-grid" id="bv-ide"></div>
+        </div>
+        <!-- Vertical DF -->
+        <div class="bubble-vertical">
+          <div class="bubble-vertical-title">Unidades e Escolas · BSB</div>
+          <div class="bubble-grid" id="bv-df"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Tooltip -->
+  <div class="bubble-tooltip" id="bmap-tooltip">
+    <div class="bubble-tt-name" id="btt-name"></div>
+    <div class="bubble-tt-nivel" id="btt-nivel"></div>
+    <div class="bubble-tt-row"><span class="bubble-tt-label">Atendimento:</span><span id="btt-atend"></span></div>
+    <div class="bubble-tt-row"><span class="bubble-tt-label">Tamanho:</span><span id="btt-size"></span></div>
+    <div class="bubble-tt-obs" id="btt-obs"></div>
+  </div>
+</div>
+<!-- ════════ VERTICAL RJ ════════ -->
+<div class="vert-divider" id="rj">
+  <h2>Unidades e Escolas — Rio de Janeiro</h2>
+  <span class="vert-divider-badge">RJ · 2026</span>
+</div>
+<div class="section">
+  <div class="vert-header">
+    <div>
+      <div class="equipe-box" style="max-width:860px">
+        <div class="equipe-title">EQUIPE RJ — ATENDIMENTO</div>
+        <div class="equipe-list">
+          <span class="equipe-pill gerente">Alexandre Pereira</span>
+          <span class="equipe-pill">Vago</span>
+        </div>
+      </div>
+    </div>
+    <div class="vert-badge"><span class="vert-badge-num" style="color:#2E9B6E">55</span><span class="vert-badge-lbl">áreas<br>atendidas</span></div>
+  </div>
+<div class="dist-legend"><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#2E9B6E"></div>Muito Parceiro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#4A8FC4"></div>Parceiro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#C84040"></div>Problemático</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#D45A30"></div>Difícil</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#909090"></div>Sem Relacionamento</div></div>
+    <div class="dist-bar">
+    <div class="dist-seg" style="flex:13;background:#2E9B6E;color:#fff">13</div>
+    <div class="dist-seg" style="flex:20;background:#4A8FC4;color:#fff">20</div>
+    <div class="dist-seg" style="flex:2;background:#C84040;color:#fff">2</div>
+    <div class="dist-seg" style="flex:9;background:#D45A30;color:#fff">9</div>
+    <div class="dist-seg" style="flex:11;background:#909090;color:#fff">11</div>
+  </div>
+
+  <!-- MP RJ -->
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#2E9B6E;border-color:#1E7A52;color:#fff">MP</div>
+      <div class="nivel-name" style="color:#1E7A52">Muito Parceiro</div>
+      <div class="nivel-count">13 áreas</div>
+    </div>
+    <div class="area-cards" id="rj-mp"></div>
+  </div>
+
+  <!-- PARCEIRO RJ -->
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#4A8FC4;border-color:#2E6E9E;color:#fff">P</div>
+      <div class="nivel-name" style="color:#2E6E9E">Parceiro</div>
+      <div class="nivel-count">20 áreas</div>
+    </div>
+    <div class="area-cards" id="rj-p"></div>
+  </div>
+
+  <!-- PROBLEMATICO RJ -->
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#C84040;border-color:#A02020;color:#fff">PB</div>
+      <div class="nivel-name" style="color:#A02020">Problemático</div>
+      <div class="nivel-count">2 áreas</div>
+    </div>
+    <div class="area-cards" id="rj-pb"></div>
+  </div>
+
+  <!-- DIFICIL RJ -->
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#D45A30;border-color:#B03818;color:#fff">D</div>
+      <div class="nivel-name" style="color:#B03818">Difícil</div>
+      <div class="nivel-count">9 áreas</div>
+    </div>
+    <div class="area-cards" id="rj-d"></div>
+  </div>
+
+  <!-- SEM RELACIONAMENTO RJ -->
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#909090;border-color:#888;color:#2A2A2A">SR</div>
+      <div class="nivel-name" style="color:#555">Sem Relacionamento</div>
+      <div class="nivel-count">11 áreas</div>
+    </div>
+    <div class="sem-grid" id="rj-sr"></div>
+  </div>
+</div>
+
+<!-- ════════ VERTICAL SP ════════ -->
+<div class="vert-divider" id="sp">
+  <h2>Unidades e Escolas — São Paulo</h2>
+  <span class="vert-divider-badge">SP · 2026</span>
+</div>
+<div class="section">
+  <div class="vert-header">
+    <div>
+      <div class="equipe-box" style="max-width:860px">
+        <div class="equipe-title">EQUIPE SP — ATENDIMENTO</div>
+        <div class="equipe-list">
+          <span class="equipe-pill gerente">Alexandre Pereira</span>
+          <span class="equipe-pill">Pedro Branco</span>
+        </div>
+      </div>
+    </div>
+    <div class="vert-badge"><span class="vert-badge-num" style="color:#4A8FC4">57</span><span class="vert-badge-lbl">áreas<br>atendidas</span></div>
+  </div>
+<div class="dist-legend"><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#2E9B6E"></div>Muito Parceiro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#4A8FC4"></div>Parceiro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#8B7EC8"></div>Neutro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#C84040"></div>Problemático</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#D45A30"></div>Difícil</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#909090"></div>Sem Relacionamento</div></div>
+    <div class="dist-bar">
+    <div class="dist-seg" style="flex:5;background:#2E9B6E;color:#fff">5</div>
+    <div class="dist-seg" style="flex:25;background:#4A8FC4;color:#fff">25</div>
+    <div class="dist-seg" style="flex:17;background:#8B7EC8;color:#fff">17</div>
+    <div class="dist-seg" style="flex:4;background:#C84040;color:#fff">4</div>
+    <div class="dist-seg" style="flex:2;background:#D45A30;color:#fff">2</div>
+    <div class="dist-seg" style="flex:4;background:#909090;color:#2A2A2A">4</div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#2E9B6E;border-color:#1E7A52;color:#fff">MP</div>
+      <div class="nivel-name" style="color:#1E7A52">Muito Parceiro</div>
+      <div class="nivel-count">5 áreas</div>
+    </div>
+    <div class="area-cards" id="sp-mp"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#4A8FC4;border-color:#2E6E9E;color:#fff">P</div>
+      <div class="nivel-name" style="color:#2E6E9E">Parceiro</div>
+      <div class="nivel-count">25 áreas</div>
+    </div>
+    <div class="area-cards" id="sp-p"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#8B7EC8;border-color:#6B5EAA;color:#fff">N</div>
+      <div class="nivel-name" style="color:#6B5EAA">Neutro</div>
+      <div class="nivel-count">17 áreas</div>
+    </div>
+    <div class="area-cards" id="sp-n"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#C84040;border-color:#A02020;color:#fff">PB</div>
+      <div class="nivel-name" style="color:#A02020">Problemático</div>
+      <div class="nivel-count">4 áreas</div>
+    </div>
+    <div class="area-cards" id="sp-pb"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#D45A30;border-color:#B03818;color:#fff">D</div>
+      <div class="nivel-name" style="color:#B03818">Difícil</div>
+      <div class="nivel-count">2 áreas</div>
+    </div>
+    <div class="area-cards" id="sp-d"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#909090;border-color:#888;color:#2A2A2A">SR</div>
+      <div class="nivel-name" style="color:#555">Sem Relacionamento</div>
+      <div class="nivel-count">4 áreas</div>
+    </div>
+    <div class="sem-grid" id="sp-sr"></div>
+  </div>
+</div>
+
+<!-- ════════ VERTICAL BSB ════════ -->
+<div class="vert-divider" id="df">
+  <h2>Unidades e Escolas — Brasília</h2>
+  <span class="vert-divider-badge">BSB · 2026</span>
+</div>
+<div class="section">
+  <div class="vert-header">
+    <div>
+      <div class="equipe-box" style="max-width:500px">
+        <div class="equipe-title">EQUIPE BSB — ATENDIMENTO</div>
+        <div class="equipe-list">
+          <span class="equipe-pill gerente">Alexandre Pereira</span>
+          <span class="equipe-pill">Gabriela Lemos</span>
+        </div>
+      </div>
+    </div>
+    <div class="vert-badge"><span class="vert-badge-num" style="color:#8B7EC8">9</span><span class="vert-badge-lbl">áreas<br>atendidas</span></div>
+  </div>
+<div class="dist-legend"><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#2E9B6E"></div>Muito Parceiro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#4A8FC4"></div>Parceiro</div></div>
+    <div class="dist-bar">
+    <div class="dist-seg" style="flex:3;background:#2E9B6E;color:#fff">3</div>
+    <div class="dist-seg" style="flex:6;background:#4A8FC4;color:#fff">6</div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#2E9B6E;border-color:#1E7A52;color:#fff">MP</div>
+      <div class="nivel-name" style="color:#1E7A52">Muito Parceiro</div>
+      <div class="nivel-count">3 áreas</div>
+    </div>
+    <div class="area-cards" id="df-mp"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#4A8FC4;border-color:#2E6E9E;color:#fff">P</div>
+      <div class="nivel-name" style="color:#2E6E9E">Parceiro</div>
+      <div class="nivel-count">6 áreas</div>
+    </div>
+    <div class="area-cards" id="df-p"></div>
+  </div>
+</div>
+
+
+<!-- ════════ VERTICAL IDE ════════ -->
+<div class="vert-divider" id="ide">
+  <h2>IDE</h2>
+  <span class="vert-divider-badge">IDE · 2026</span>
+</div>
+<div class="section">
+  <div class="vert-header">
+    <div>
+      <div class="equipe-box" style="max-width:860px">
+        <div class="equipe-title">EQUIPE IDE — ATENDIMENTO</div>
+        <div class="equipe-list">
+          <span class="equipe-pill gerente">Rafael de Albuquerque Fernandes</span>
+          <span class="equipe-pill">Daniela Vaslin Miranda</span>
+          <span class="equipe-pill">Gabriela Meirinho</span>
+          <span class="equipe-pill">Gabriela Lemos (IDE DF)</span>
+        </div>
+      </div>
+    </div>
+    <div class="vert-badge"><span class="vert-badge-num" style="color:#B5976A">19</span><span class="vert-badge-lbl">áreas<br>atendidas</span></div>
+  </div>
+<div class="dist-legend"><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#2E9B6E"></div>Muito Parceiro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#4A8FC4"></div>Parceiro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#8B7EC8"></div>Neutro</div><div class="dist-legend-item"><div class="dist-legend-dot" style="background:#D45A30"></div>Difícil</div></div>
+    <div class="dist-bar">
+    <div class="dist-seg" style="flex:2;background:#2E9B6E;color:#fff">2</div>
+    <div class="dist-seg" style="flex:11;background:#4A8FC4;color:#fff">11</div>
+    <div class="dist-seg" style="flex:4;background:#8B7EC8;color:#fff">4</div>
+    <div class="dist-seg" style="flex:2;background:#D45A30;color:#fff">2</div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#2E9B6E;border-color:#1E7A52;color:#fff">MP</div>
+      <div class="nivel-name" style="color:#1E7A52">Muito Parceiro</div>
+      <div class="nivel-count">2 áreas</div>
+    </div>
+    <div class="area-cards" id="ide-mp"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#4A8FC4;border-color:#2E6E9E;color:#fff">P</div>
+      <div class="nivel-name" style="color:#2E6E9E">Parceiro</div>
+      <div class="nivel-count">11 áreas</div>
+    </div>
+    <div class="area-cards" id="ide-p"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#8B7EC8;border-color:#6B5EAA;color:#fff">N</div>
+      <div class="nivel-name" style="color:#6B5EAA">Neutro</div>
+      <div class="nivel-count">4 áreas</div>
+    </div>
+    <div class="area-cards" id="ide-n"></div>
+  </div>
+
+  <div class="nivel-section">
+    <div class="nivel-header">
+      <div class="nivel-ball" style="background:#D45A30;border-color:#B03818;color:#fff">D</div>
+      <div class="nivel-name" style="color:#B03818">Difícil</div>
+      <div class="nivel-count">2 áreas</div>
+    </div>
+    <div class="area-cards" id="ide-d"></div>
+  </div>
+
+</div>
+
+<!-- ════════ CONSOLIDADO ════════ -->
+<div class="vert-divider" id="consolidado">
+  <h2>Visão Consolidada</h2>
+  <span class="vert-divider-badge">TODAS AS VERTICAIS</span>
+</div>
+<div class="section">
+  <div class="section-title">140 áreas · 4 verticais · 7 níveis</div>
+  <div class="section-rule" style="background:#B5976A"></div>
+  <div class="consol-grid" id="consol-grid"></div>
+  <div class="callout">
+    <p>Este mapeamento abrange 4 verticais (RJ, SP, DF, IDE) e 140 áreas. A classificação reflete o cenário atual de relacionamento de cada área com a DICOM, servindo como insumo para estratégias de gestão e priorização de atendimento. Dados atualizados com base no mapeamento 2026.</p>
+  </div>
+</div>
+
+<div class="footer">
+  <p>FGV PLANEJAMENTO & GESTÃO · 2026 · CONFIDENCIAL — NÃO COMPARTILHAR FORA DA DICOM</p>
+</div>
+
+<script>
+/* ═══════════════ DATA ═══════════════ */
+const AREAS_DATA = {
+  rj: {
+    mp: [
+      {n:"DO NEDC",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Beralda Lima",nf:1,obs:"Demandas pontuais, baixo volume. Ótimo relacionamento com o ponto focal da Unidade"},
+      {n:"DO NAP",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Tatiane Rosa Santos",nf:1,obs:"Demandas pontuais, baixo volume. Ótimo relacionamento com o ponto focal da Unidade"},
+      {n:"DO SRA",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Elzinara de Almeida; Rodrigo Pamplona Brochado",nf:1,obs:"Demandas pontuais, baixo volume. Ótimo relacionamento com o ponto focal da Unidade"},
+      {n:"DO SOpS",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Lilian Rodrigues Dutra ; Reinaldo Santos da Silva; Rogerio Pereira da Silva",nf:3,obs:"Demandas diretas pontuais, mas demandas intermediárias por conta do alto volume de eventos. Ótimo relacionamento com os pontos focais"},
+      {n:"Pró-Reitoria",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Ana Tereza Schlaepfer Spinola",nf:1,obs:"Demandas pontuais, baixo volume. Ótimo relacionamento com o ponto focal da Unidade"},
+      {n:"Europe",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Sara Amaro Pais",nf:1,obs:"Demandas pontuais, baixo volume. Ótimo relacionamento com o ponto focal da Unidade"},
+      {n:"Projetos",tam:"G",atend:"Gabriela Buenos Ayres",focais:"Andre Meyer Coelho; Igor Campos da Cunha; Isabella de Figueiredo Lopes Bodanese; Viviane de Carvalho",nf:1,obs:"Demandas frequentes, geralmente relacionadas a eventos de grande porte e divulgação de projetos. Ótimo relacionamento com os pontos focais, gostam de trabalhar em conjunto com a DICOM, valorizando nossas contribuições"},
+      {n:"Defesa",tam:"G",atend:"Gabriela Buenos Ayres",focais:"Sergio Gustavo Silveira da Costa; Lorena Jacobson Berzins; Ilques Barbosa Junior; Irapoan Cavalcanti; Guilherme Ramon Garcia Marques",nf:1,obs:"Demandas frequentes, geralmente relacionadas a eventos de grande porte e divulgação de projetos. Ótimo relacionamento com os pontos focais, gostam de trabalhar em conjunto com a DICOM, valorizando nossas contribuições"},
+      {n:"Ensino Médio",tam:"M",atend:"Gabriela Buenos Ayres",focais:"Denise da Silva de Oliveira",nf:1,obs:"Demandas frequentes e ótimo relacionamento, em conjunto conseguimos posicionar a DICOM como parceiro na construção de estratégias e divulgação dos projetos e produtos"},
+      {n:"Bibliotecas",tam:"M",atend:"Gabriela Buenos Ayres",focais:"Marcelo Veríssimo dos Santos; Gabriel Cunha Leal de Araújo; Maria do Perpetuo Socorro Gomes de Almeida; Raissa Carvalho Alexandrino de Mélo; Rafaela Ramos de Moraes; Cristiano Nunes",nf:4,obs:"Demandas frequentes e ótimo relacionamento, em conjunto conseguimos posicionar a DICOM como parceiro na construção de estratégias e divulgação dos projetos e produtos"},
+      {n:"IBRE",tam:"G",atend:"Isabella Gonzalez",focais:"Camilla Espindola Pereira Martins; Marcelo Cylleno da Silva Laranjeiras; Yasmim Ramos das Flôres; Maria Fernanda Negreiros de Melo; Solange Monteiro; Marcelo Nascimento Utrine; Melissa Novaes Martins Diniz",nf:3,obs:"Demandas frequentes, de diferentes projetos e frentes e ótimo relacionamento com a equipe. Tem a DICOM como parceiro, contam com nosso suporte para os projetos e planejamento em conjunto"},
+      {n:"Graduação, Vestibular ( EAESP (equipe de Admissions) e Ebape (Coordenação e Admissions) )",tam:"G",atend:"Danielle Neiva e Yasmin Lopes",focais:"EAESP - Bruna e Malyna (coordenadoras AE), Nelson Maroni (coordenador AP), Luciana Gaia (Admissions), Angélica, Leticia, Felipe; Ebape - Fabrício Stocker (Coordenador Graduação), Paula Fonseca, Lilian Gadernal, Fernanda Leão, Leticia Navarro, Laila",obs:"EAESP Conta com uma estrutura de Admissions madura e bem organizada. O relacionamento com a equipe é bastante fluido, favorecendo o planejamento e a execução das ações conjuntas. EBAPE Possui uma estrutura de Admissions colaborativa, contribuindo com as ações de feiras e relacionamento com colégios de Ensino Médio. O diálogo é fluido e a parceria facilita a execução. O único ponto é que a escola tem muito ponto focal, o que pode gerar confusões, e desencontro de informações."},
+      {n:"CPDOC",tam:"P",atend:"Rafaela Toia",focais:"Beatriz Klimeck (Institucional); Martina Spohr (Graduação); Jaqueline Porto (Pós-graduação); Thais Blank (Em pautas estratégicas e relacionadas à Diretoria, mas vem cada vez mais saindo da operação. O dia a dia ficando mais com a Beatriz).; Em algumas demandas específicas e esporádicas, outras pessoas da escola nos acionam.",nf:3},
+    ],
+    p: [
+      {n:"DCI",tam:"P",atend:"Gabriela Buenos Ayres",focais:"José Vitor Ramos dos Santos; Roberto Flavio Ottoni Barbosa Junior; Maria Alice da Justa Lemos",nf:2,obs:"Demandas frequentes em volume mensal mas de baixa complexidade. Relacionamento em evolução positiva com a Unidade, tendo mais abertura para propostas e construção em conjunto"},
+      {n:"DO Institucional",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Marco Antonio Teixeira de Amaral",nf:1,obs:"Demandas pontuais, baixo volume. Relacionamento bom com o ponto focal da Unidade"},
+      {n:"DO TIC",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Wendell Badini Maia; Viviane Leite Lucas de Azevedo",nf:1,obs:"Demandas pontuais, baixo volume. Relacionamento bom com o ponto focal da Unidade"},
+      {n:"CERI",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Marcia Marcos Ramos",nf:1,obs:"Demandas pontuais, baixo volume. Relacionamento bom com o ponto focal da Unidade"},
+      {n:"Editora",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Juliana Demier Costa",nf:1,obs:"Demandas frequentes em volume mensal mas de baixa complexidade. Relacionamento bom com o ponto focal"},
+      {n:"NPII",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Jade Constantino de Vasconcellos; Licia Maria Vieira Castro",nf:1,obs:"Demandas pontuais - divulgações e eventos online. Relacionamento bom com o ponto focal"},
+      {n:"DRH / PREVI",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Fernando Costa Bizerril; Roberta Paulino Voigt Siqueira; Adam dos Santos Domingos; Flavia Calleia Pereira; Paola Soares do Nascimento",nf:2,obs:"Demandas frequentes em volume mensal mas de baixa complexidade. Relacionamento em evolução positiva com a Unidade, tendo mais abertura para propostas e construção em conjunto"},
+      {n:"Câmara",tam:"M",atend:"Gabriela Buenos Ayres",focais:"Maria Fernanda de Oliveira Dyma Martins; Juliana Loss de Andrade; Luisa Helena Nóbrega e Souza",nf:2,obs:"Demandas frequentes e ótimo relacionamento, em conjunto conseguimos posicionar a DICOM como parceiro na construção de estratégias e divulgação dos projetos e produtos"},
+      {n:"Transportes",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Marcus Vinícius Quintella Cury; Valdélia Alves de Brito",nf:1,obs:"Demandas pontuais, baixo volume. Relacionamento ótimo com o ponto focal da Unidade"},
+      {n:"Digitalizados",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Mary Kimiko Guimarães Murashima; Cristiane Santos do Nascimento",nf:1,obs:"Demandas frequentes em volume mensal mas de baixa complexidade. Relacionamento em evolução positiva com a Unidade"},
+      {n:"Diversidade",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Angela da Cunha Ruediger",nf:1,obs:"Demandas pontuais, baixo volume. Relacionamento bom com o ponto focal da Unidade"},
+      {n:"PMO",tam:"P",atend:"Isabella Gonzalez",focais:"Bianca das Merces Barbosa dos Santos; Camila de Oliveira Prado; João Ricardo Magalhães Oliveira; Leandro Alves Patah",nf:2,obs:"Demandas pontuais, baixo volume. Relacionamento bom com o ponto focal da Unidade"},
+      {n:"Paraopeba",tam:"P",atend:"Isabella Gonzalez",focais:"Bianca das Merces Barbosa dos Santos",nf:1,obs:"Demandas pontuais, baixo volume. Relacionamento bom com o ponto focal da Unidade"},
+      {n:"Responsabilidade Social",tam:"P",atend:"Isabella Gonzalez",focais:"Luana Bianchi de Morais; Marina Bichara Faria Coelho; Silvia Finguerut; Regina Ribeiro Cury",nf:1,obs:"Temos um grande projeto por ano que eles acionam a DICOM - Prêmio FGV de Responsabilidade Social. Fazemos a divulgação por parte da FGV e estrutura do evento. É um grande projeto e funciona bem, mas não temos abertura para atuar em outras ações produzidas por eles"},
+      {n:"FGV Justiça",tam:"M",atend:"Isabella Gonzalez",focais:"Luana Bianchi de Morais; Marina Bichara Faria Coelho; Renata Braga Klevenhusen",nf:1,obs:"Demandas frequentes de eventos e estamos conquistando abertura para trabalhar em mais frentes, mostrando como a DICOM pode contribuir com mais projetos. Temos uma boa relação com o ponto focal"},
+      {n:"EMAp",tam:"M",atend:"Rafaela Toia",focais:"Mônica Souza (Institucional e Graduação); Ivone Santos (Acadêmico); Thais Mancilio (Eventos Científicos); Cássia Peçanha (Apenas em pautas estratégicas e relacionadas à Diretoria. As demandas cotidianas são conduzidas pela equipe da escola.; Em algumas demandas específicas e esporádicas, outras pessoas da escola nos acionam.",nf:3,obs:"Historicamente, a escola apresentava uma relação mais desafiadora com a DICOM. No entanto, um importante legado da gestão de Rodrigo Ritcher foi a construção de uma relação mais próxima, colaborativa e baseada na confiança, o que contribuiu significativamente para o fortalecimento do diálogo institucional. Atualmente, a interação com a escola ocorre de forma bastante tranquila e produtiva. A equipe demonstra abertura às sugestões e propostas apresentadas pela DICOM, desde que estejam alinhadas aos objetivos estratégicos que eles esperam. Trata-se, contudo, de uma escola com elevado grau de exigência, expectativas bem definidas e características próprias, o que demanda sensibilidade e compreensão aprofundada de sua atuação. Nesse contexto, a relação exige acompanhamento próximo e um olhar mais estratégico por parte da DICOM, evidenciando conhecimento sobre os projetos, desafios e objetivod da unidade. Isso se torna ainda mais relevante diante do movimento da EMAp de consolidar-se não apenas como uma escola, mas como um centro de referência em pesquisa em Matemática Aplicada, o que demanda uma atuação comunicacional cada vez mais integrada, especializada e alinhada aos seus objetivos institucionais."},
+      {n:"EBAPE",tam:"G",atend:"Valeria Soledad",focais:"Fabrício Stocker (Graduação); Fernanda Leão (Graduação e Stricto); Leticia Navarro (Graduação e Stricto); Luisa Marcenal (assuntos gerais da escola); Ana Carolina Ferreira (Stricto ADM Pública); Natasha dos Santos (Stricto ADM Pública); João Victor Guedes (Coordenador Stricto ADM Pública); Anderson do Nascimento (Stricto MEX e MiM); Helio Arthur (Coordnador Stricto MES e MiM); Ingra Vieira (Stricto); Joana Monteiro (Segurança Pública - demandas especificas); Rachel Carvalho (Alguns eventos/assuntos gerais); Layla Dos Santos (Evento específico); Daniele Santos (Stricto acadêmico); Ricardo Lopes (Coordenador stricto acadêmico); Marcelo Nascimento (Institucional); Carla Danielle Soares (Responsável Field Project); Lillian Gardenal (Ligas acadêmicas e eventos)",nf:3,obs:"De forma geral, o relacionamento com a EBAPE é positivo. No dia a dia, mantemos uma boa interação com as equipes, com abertura para alinhamentos e construção conjunta de iniciativas. Existem, no entanto, desafios pontuais relacionados a alguns produtos e interlocutores específicos, principalmente no âmbito dos programas de Stricto Sensu. Em determinados casos, observa-se maior resistência à implementação de novas ideias, processos e formatos. Alguns coordenadores possuem uma atuação mais distante das rotinas e demandas de marketing, o que dificulta a construção de uma relação mais próxima e ágil para o desenvolvimento de ações conjuntas. Nesse contexto, a chegada da professora Fernanda Leão trouxe impactos positivos para a integração entre as áreas. Ela tem atuado como uma importante facilitadora dos alinhamentos, contribuindo para a disseminação interna das informações e para o avanço das demandas de forma mais estruturada. Já a área de Graduação temos muita abertura para novas ideias. A equipe demonstra disposição para construir soluções em conjunto, facilitando a implementação de ações e o desenvolvimento de iniciativas estratégicas."},
+      {n:"IDT",tam:"P",atend:"Valeria Soledad",focais:"Talita Fernandes; Taisa Dos Santos; Caio Sousa",nf:2,obs:"O IDT vêm passando por algumas mudanças. Antes o coordenador responsável era o Prof Sergio Wanderley, com a saída dele, as coisas ficaram um pouco perdidas, sem alinhamentos claros. Mas de forma geral, a Talita, que é a principal pessoa do IDT, é solícita e aberta a novas ideias. Além de respeitar os prazos e cumprir sem questionamentos."},
+      {n:"Direito Rio",tam:"G",atend:"Fernanda Pina / Beatriz Pennaforte",focais:"Rachel Daza (Superintendente), Nicole Furtado (ponto focal) e Misséia Rodrigues (eventos)",nf:3,obs:"Escola parceira, ágil e com alto volume de demandas recorrentes. A Nicole é nosso principal ponto focal e a interação com ela é bastante fluida e organizada. A Misséia é responsável pelos eventos, sendo esse o principal tema tratado com ela. Já campanhas e pautas mais estratégicas são conduzidas diretamente com a Daza. É uma escola exigente. Desde a chegada da Daza à Superintendência, alguns projetos passaram a envolver profissionais das horizontais. Por isso, temos buscado centralizar os contatos nas verticais para garantir maior alinhamento e organização das demandas. Como aspecto positivo, sua chegada trouxe mais agilidade aos retornos e facilitou a interlocução com a direção da escola."},
+      {n:"Graduação, Vestibular (CPDOC, Direito SP, EESP, RI, EPPG)",tam:"G",atend:"Danielle Neiva e Yasmin Lopes",focais:"CPDOC - Martina (Coordenadora Graduação), João Marcelo,  Beatriz Klimeck, Natasha; Direito SP - Roberto Dias (Coordenador Graduação), Cassia e Luciane Neves ; EESP - Gabriela Fonseca (Coordenadora Graduação), Debora Bueno e Jane; RI - Ligia Zaporelli (Coordenadora Graduação), Miwa (suporte Graduação); EPPG - Gabriela Lemos (Vertical BSB)",obs:"CPDOC Escola aberta a sugestões e com boa disposição para o trabalho conjunto. O principal desafio está relacionado ao próprio perfil do curso de Ciências Sociais, que possui menor potencial de volume quando comparado a outras graduações, e ainda assim, a escola tem uma expectativa por resultados mais expressivos. EESP Relacionamento positivo e colaborativo até o momento. É uma escola com perfil exigente, e que gosta de comunicações personalizadas, desapartada da estratégia institucional. Ainda há pouco histórico de interação para uma avaliação mais aprofundada. Direito SP Possui uma equipe de Admissions enxuta, porém bastante participativa e engajada. Destaca-se pelo interesse em contribuir para as iniciativas institucionais, especialmente em pautas relacionadas à diversidade e inclusão. RI Escola recente, ainda em fase de consolidação do relacionamento institucional. Até o momento, demonstra postura colaborativa e receptiva às iniciativas propostas. EPPG A interlocução centralizada com a equipe de Brasília, especialmente por meio da Gabi Lemos, que favorece uma relação próxima, colaborativa e de grande parceria."},
+    ],
+    n: [],
+    pb: [
+      {n:"DINT",tam:"M",atend:"Isabella Gonzalez",focais:"Michele Diana da Luz; Pedro Ramone Rangel André; Letícia da Silva Gomes; Giovana Nunes Caputo de Andrade; Livia Giammattey Machado Lima; Thais Oliveira Bastos",nf:1,obs:"Relacional delicado e histórico de problemas com o andamento das demandas - campanhas e grandes eventos, geralmente temos muita refação e interferência da Unidade no nosso trabalho. Não confiam no desempenho da DICOM e não veem a Diretoria como parceira para organizar os projetos"},
+      {n:"Seguros - IISR",tam:"P",atend:"Isabella Gonzalez",focais:"Julia Felix da Silva; José Victor Sales de Carvalho; Paula de Oliveira Nascimento; Gaia Frazao Nery",nf:1,obs:"Demandas pontuais, baixo volume, poucas solicitações no último ano. Relacionamento bom com o ponto focal da Unidade"},
+    ],
+    d: [
+      {n:"CDMC",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Rodrigo Braz de Macedo; Cássia Pessanha; Luziel Ferreira Trindade Dornelles Claret; Nívea Rozeno da Fonseca",nf:1,obs:"Demandas pontuais, baixo volume. Atritos ocasionais, mas no dia a dia conseguimos contornar e manter um relacionamento em progresso, mas não é tão positivo"},
+      {n:"DPGE / FGV Municípios",tam:"M",atend:"Gabriela Buenos Ayres",focais:"Alícia Caroline Costa de Oliveira; Aline dos Anjos da Silva; Jéssica Cottim Medeiros; Carla Andreia de Souza Pereira; Rachel Costa Monteiro; Rodrigo Dindo",nf:2,obs:"Demandas pontuais mas de grande proporção, geralmente grandes eventos. Os pontos focais são desorganizados e muitas vezes temos demora nos retornos e informações conflitantes, o que faz o andamento dos projetos ser mais enrolado"},
+      {n:"Energia",tam:"G",atend:"Isabella Gonzalez",focais:"Simone Correa Lecques de Magalhães; Júlia Ximenes Silva",nf:2,obs:"Demandas frequentes, geralmente divulgações de projetos e eventos de grande porte. O relacional é bom mas pontualmente temos atritos a depender dos projetos e andamento. É uma Unidade para ter atenção"},
+      {n:"Rede de pesquisa",tam:"M",atend:"Isabella Gonzalez",focais:"Julia Felix da Silva; José Victor Sales de Carvalho; Paula de Oliveira Nascimento; Gaia Frazao Nery",nf:1,obs:"Volume diminuiu nos últimos 2 anos, tínhamos muitos eventos e agora estamos mais com divulgações pontuais de projetos. O relacionamento com os pontos focais é positivo"},
+      {n:"Conhecimento/ Concursos",tam:"G",atend:"Isabella Gonzalez",focais:"Luana Bianchi de Morais; Juliana Correia Gomes Borello; Marina Bichara Faria Coelho; Carlos Augusto Lopes da Costa",nf:1,obs:"Alto volume e demandas com curto prazo, demandam geralmente ações imediatas e corridas da nossa parte. Relacional positivo com os pontos focais mas não somos tão envolvidos na parte estratégica das comunicações de concursos, costumamos receber material e direcionamento pronto - muitos desses previstos em contratos com clientes"},
+      {n:"FGV Arte",tam:"M",atend:"Isabella Gonzalez",focais:"Luana Bianchi de Morais; Marina Bichara Faria Coelho; Maria Fernanda Carneiro Sarlo Baigur; Blanche Marie",nf:1,obs:"Intercalamos entre eventos de grande porte com as exposições e demandas menores de divulgações pontuais. O relacionamento com o ponto focal é bom mas geralmente são demandas complexas com prazos apertados, furando processos da DICOM e FGV num geral"},
+      {n:"EPGE",tam:"M",atend:"Fernanda Pina / Beatriz Pennaforte",focais:"Gisele Amaral (ponto focal), Maria Clara, Carla Soares (Assuntos institucionais), Isabel (Eventos Acadêmicos), Aline (Financeiro), Rafael Chaves (Coordenação Stricto), Gisele Gamaro (Secretaria Pós), Valdemar (Coordenador Graduação), Tais (secretária Prof. Aloizio), Prof. Aloizio (Vice-Diretor), Prof. Braido e Prof. Humberto",nf:3,obs:"A EPGE apresenta uma dinâmica mais desafiadora devido à descentralização das interações e ao recebimento frequente de demandas de forma top-down. As demandas rotineiras são conduzidas pela Gisele Amaral, que é bastante parceira e facilita o fluxo de trabalho. Já as tratativas relacionadas ao Mestrado e Doutorado Profissional são realizadas com o professor Rafael Chaves e sua equipe. A relação com eles é muito positiva, permitindo não apenas uma comunicação fluida, mas também a construção de projetos relevantes, como o Podcast Aluno Executivo. Em função do PET, evento internacional previsto para julho de 2026, passamos a interagir também com o professor Aloisio e a secretária Taís. Nesse contexto, os processos têm sido mais complexos, principalmente pela falta de algumas definições e informações por parte da escola, incluindo a ausência de um orçamento previamente validado, o que gera impactos no planejamento e na execução das demandas. Os principais focos da escola são a produção audiovisual e o impulsionamento de conteúdos. Essas solicitações costumam chegar de forma bastante direcionada, e um dos nossos desafios é demonstrar o valor de uma atuação mais estratégica e integrada, potencializando os resultados quando nossa contribuição técnica é incorporada ao processo desde o planejamento."},
+      {n:"ECMI/DAPP",tam:"M",atend:"Valeria Soledad",focais:"Thomas Alvarez; Julia Fernandes; Flavia Trizotto; Patricia Werner; Juliana Mayrink",nf:2,obs:"Como principal ponto de atenção, observa-se a necessidade de maior integração e alinhamento entre os interlocutores da escola. Em algumas situações, informações e direcionamentos compartilhados com determinados stakeholders não são disseminados de forma uniforme, gerando retrabalho e a necessidade de revisitar discussões já realizadas. Também é perceptível uma postura mais conservadora em relação à adoção de novas iniciativas e formatos. A escola possui uma identidade própria e, por vezes, demonstra resistência às adaptações necessárias para aderência às diretrizes institucionais de comunicação da FGV. Como consequência, algumas demandas de comunicação são desenvolvidas internamente, sem o envolvimento prévio das áreas responsáveis pelos processos institucionais na DICOM. Embora haja receptividade às discussões e propostas apresentadas, a implementação prática nem sempre ocorre, o que pode limitar a evolução de algumas iniciativas e oportunidades de melhoria."},
+      {n:"Graduação, Vestibular ( EPGE, Direito Rio, ECMI, EMAp )",tam:"G",atend:"Danielle Neiva e Yasmin Lopes",focais:"Direito Rio - Daza, Thiago Bottino (Coordenador Graduação) , Marília e Camila; EPGE - Valdemar (Coordenador Graduação), Ana Flavia, Natalia, Rubens Cysne (Diretor); EMAp - Cassia, Mônica, Rodrigo Braz, Luiz Max e Hugo (Coordenadores Graduação); ECMI - João Felipe (Coordenador Graduação), Giovanna, Taissa",obs:"Direito Rio Mantém um bom relacionamento institucional e demonstra disposição para apoiar iniciativas estratégicas. No entanto, tendem a atuar de forma individualizada em algumas ações voltadas à Graduação. EPGE Escola bastante tradicional, com forte preocupação em relação ao posicionamento institucional e aos resultados. Não é uma escola aberta a iniciativas mais contemporâneas. Costuma demandar alto nível de personalização e priorização das ações. A escola possui muitos pontos focais, que nos acionam de forma descentralizada. A relação com a coordenação e a direção é positiva, mas o fato do diretor ser o grande porta voz limita algumas iniciativas voltadas para o público +16. EMAp Apresenta forte foco em eventos e menor abertura para novas abordagens de relacionamento. O contato com coordenadores é limitado, concentrando-se principalmente no time de apoio da escola, o que pode dificultar a construção conjunta de novas estratégias, considerando o potencial a ser explorado (curso de Ciência de Dados e IA). ECMI Por ser uma escola recente e contar com uma equipe enxuta, busca conduzir parte significativa das ações de forma autônoma. Há alinhamento e parceria no relacionamento, mas frequentemente surgem divergências quanto à condução da comunicação institucional e das estratégias de divulgação."},
+    ],
+    r: [],
+    sr: [
+      {n:"FGV SOL",tam:"P",atend:"Gabriela Buenos Ayres",focais:"Mary Kimiko Guimarães Murashima; Sandro Eymard Fontenele Bonadia",nf:1,obs:"Unidade nova, sem demandas frequentes e pouco volume, fomos acionados pontualmente e correu bem"},
+      {n:"FGV Social",tam:"M",atend:"Gabriela Buenos Ayres",focais:"Marcelo Cortes Neri; Luisa Carvalhaes Coutinho de Melo",obs:"Não temos histórico de demandas recentes (últimos 2 anos)"},
+      {n:"Tesouraria",tam:"P",atend:"Isabella Gonzalez",focais:"Jorge Ricardo Ferreira Guilherme",nf:1,obs:"Demandas pontuais, sem volume constante."},
+      {n:"Auditoria",tam:"P",atend:"Isabella Gonzalez",focais:"Eduardo de Oliveira Lopes; Rodrigo Queiroz de Souza Reis",nf:1,obs:"Demandas pontuais, sem volume constante."},
+      {n:"Controladoria",tam:"P",atend:"Isabella Gonzalez",focais:"Willian Ribeiro da Silva e Hélio Vieira Hilário",nf:1,obs:"Demandas pontuais, sem volume constante."},
+      {n:"Crescimento",obs:"Não temos histórico de demandas recentes (últimos 2 anos)"},
+      {n:"ASDI",obs:"Não temos histórico de demandas recentes (últimos 2 anos)"},
+      {n:"CCAS + CEEE",obs:"Não temos histórico de demandas recentes (últimos 2 anos)"},
+      {n:"CPQA",obs:"Não temos histórico de demandas recentes (últimos 2 anos)"},
+      {n:"CIPJ",obs:"Não temos histórico de demandas recentes (últimos 2 anos)"},
+      {n:"CCE / CEM",obs:"Não temos histórico de demandas recentes (últimos 2 anos)"},
+    ],
+  },
+  sp: {
+    mp: [
+      {n:"EESP - Direção",tam:"M",atend:"Pedro Branco / Alexandre Pereira",focais:"Profª. Lilian Furquim",nf:1,obs:"Relação com confiança mútua e transparência. Entretanto, bem demandante. Não podemos dormir no ponto."},
+      {n:"RI - Direção",tam:"M",atend:"Pedro Branco / Alexandre Pereira",focais:"Prof. Matias Spektor; Prof. Eduardo Mello",nf:2,obs:"Relação tem se construído de forma muito positiva, após a independência do CPDOC. São bem entusiasmados com a DICOM e já sinalizaram que querem dobrar/triplicar o investimento conosco nos próximos anos."},
+      {n:"EAESP - MPGPP e DPGPP",tam:"M",atend:"Giovanna Linck",focais:"Prof. Marco Antônio Teixeira",nf:2,obs:"-"},
+      {n:"EESP - Núcleo de Estudos em Data Science",tam:"M",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Elia Matsumoto",nf:2},
+      {n:"RI - MPRI",tam:"M",atend:"Janaina Watanabe",focais:"Profª. Carolina Moehlecke",nf:1,obs:"-"},
+    ],
+    p: [
+      {n:"Mestradão - Presidência",tam:"G",atend:"Pedro Branco / Alexandre Pereira",focais:"Prorf. Carlos Ivan; Marcos Facó",nf:2,obs:"Nenhuma observação. A única dificuldade é coordenar mais de 44 processos seletivos distintos. O ideal seria que tivéssemos mais centralidade, como ocorre no vestibular. Prazos e processos seletivos mais parecidos."},
+      {n:"EAESP - Direção",tam:"M",atend:"Pedro Branco / Alexandre Pereira",focais:"Prof. Luiz Brito; Prof. Tales Andreassi",nf:2,obs:"Relação mais institucional. Apoiam os nossos projetos. Defendem a DICOM. Mas não são entusiatas de grandes projetos ou novidades. Gestão da Escola é muito democrática e departamentalizada com ampla autonomia."},
+      {n:"DIREITO SP - Direção",tam:"P",atend:"Pedro Branco / Alexandre Pereira",focais:"Prof. Oscar Vilhena; Profª. Adriana Ancona",nf:2,obs:"Não demanda muita coisa da DICOM. O objetivo seria estreitar mais a relação. Existe espaço grande para proximidade em eventos e divulgação mais ampla das iniciativas da Escola. Primeiro passo já foi dado."},
+      {n:"EAESP - MPGI",tam:"P",atend:"Giovanna Linck",focais:"Prof. Umesh Mukhi",obs:"Acabou de assumir a Coordenação do programa."},
+      {n:"EAESP - CMAE e CDAE",tam:"P",atend:"Giovanna Linck",focais:"Profª. Islaide ; Profª. Amanda Gross"},
+      {n:"EAESP - Admissions Office EAESP",tam:"P",atend:"Giovanna Linck",focais:"Prof. Felipe Zambaldi; Luciana Gaia",nf:2},
+      {n:"DIREITO SP - MPD e DPD",tam:"M",atend:"Janaina Watanabe",focais:"Prof. Mario Engler",nf:1,obs:"-"},
+      {n:"DIREITO SP - FGW LAW",tam:"G",atend:"Janaina Watanabe",focais:"Karina Brazil; Helena Almeida",nf:2,obs:"Principal demandante e orçamento da Escola."},
+      {n:"DIREITO SP - Graduação Direito SP",tam:"M",atend:"Janaina Watanabe",focais:"Prof. Roberto Dias; Porfª. Cassia Miho",nf:2,obs:"-"},
+      {n:"DIREITO SP - Núcleos de Pesquisa Direito SP",tam:"P",atend:"Andrea Lima",focais:"Cristine Prestes",nf:1,obs:"-"},
+      {n:"DIREITO SP - Revista FGV Direito SP",tam:"P",atend:"Andrea Lima",focais:"Lyvia Juara Dias",nf:1,obs:"-"},
+      {n:"EESP - MPE e DPE",tam:"G",atend:"Janaina Watanabe",focais:"Marcia Galastri/Henrique Castro",nf:2},
+      {n:"EESP - Master",tam:"G",atend:"Janaina Watanabe",focais:"Marcia Galastri/Bruno Tebaldi",nf:2},
+      {n:"EESP - Graduação EESP",tam:"G",atend:"Janaina Watanabe",focais:"Debora Silva/Gabriela Fonseca",nf:2},
+      {n:"EESP - Alumni EESP",tam:"M",atend:"Janaina Watanabe/Andrea Lima",focais:"Katia Tsuji",nf:1},
+      {n:"EESP - Diálogos Amazônicos",tam:"M",atend:"Janaina Watanabe/Andrea Lima",focais:"Marcio Holland",nf:2},
+      {n:"EESP - CLEAR",tam:"G",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Lycia Lima",nf:2},
+      {n:"EESP - FGV Invest",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Paulo Tenani",nf:2},
+      {n:"EESP - Finanças Digitais",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Jéfferson Colombo",nf:1},
+      {n:"RI - Graduação RI",tam:"M",atend:"Janaina Watanabe",focais:"Profª. Ligia Rojo",nf:1,obs:"Acabou de assumir a Coordenação do programa."},
+      {n:"RI - Centros de Estudos RI",tam:"P",atend:"Andrea Lima",focais:"Enrico Romariz",nf:1,obs:"-"},
+      {n:"RI - FGV Global",tam:"M",atend:"Janaina Watanabe",focais:"Vick Araújo; Luiza Perussi",nf:2,obs:"São alunos da Escola que pertencem a entidade. É fundamental que, no próximo ano, esse contato seja mais institucionalizado com maior participação da Coordenação de graduação de RI."},
+      {n:"RI - Alumni RI",tam:"P",atend:"Andrea Lima",focais:"Prof. Otto Murer; Jessica dos Santos",nf:2,obs:"-"},
+      {n:"RI - Centro de Carreiras",tam:"P",atend:"Andrea Lima",focais:"Prof. Otto Murer; Jessica dos Santos",nf:2,obs:"-"},
+      {n:"Hub de Inovação Pedagógica - Presidência",tam:"M",atend:"Andrea Lima",focais:"Profª. Marina Feferbaum; Gustavo de Lima; Mauricio Buosi",nf:3,obs:"-"},
+    ],
+    n: [
+      {n:"EAESP - MPA e DPA",tam:"P",atend:"Giovanna Linck",focais:"Prof. Paul Ferreira; Sandra Borghi",nf:2,obs:"-"},
+      {n:"EAESP - MPGC",tam:"M",atend:"Giovanna Linck"},
+      {n:"EAESP - OneMBA",tam:"P",atend:"Giovanna Linck",focais:"Prof. Francisco Lemos"},
+      {n:"EAESP - EMBA Saúde",atend:"Giovanna Linck"},
+      {n:"EAESP - AFA",atend:"Giovanna Linck"},
+      {n:"EAESP - Centro de Carreiras",atend:"Giovanna Linck"},
+      {n:"EAESP - Global Affairs",atend:"Giovanna Linck",focais:"Profª. Júlia Pacheco"},
+      {n:"DIREITO SP - MAD e DAD",tam:"P",atend:"Janaina Watanabe",focais:"Prof. Mario Schapiro",nf:1,obs:"-"},
+      {n:"DIREITO SP - Alumni Direito SP",tam:"P",atend:"Andrea Lima",focais:"Cristine Prestes",nf:1,obs:"-"},
+      {n:"DIREITO SP - Admissions Office Direito SP",tam:"P",atend:"Janaina Watanabe",focais:"Cristine Prestes",nf:1,obs:"-"},
+      {n:"EESP - CMEE e CDEE",tam:"P",atend:"Janaina Watanabe",focais:"Marcia Galastri/Bernardo Guimarães",nf:2},
+      {n:"EESP - Admissions Office EESP",tam:"P",atend:"Janaina Watanabe",focais:"Katia Tsuji",nf:1},
+      {n:"EESP - C-MICRO",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/André Portela",nf:1},
+      {n:"EESP - Macrolab",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Marcelo Kfoury",nf:1},
+      {n:"EESP - Negócios Globais",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Lucas Ferraz",nf:1},
+      {n:"EESP - Connectlab",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Felipe Nunes",nf:1},
+      {n:"EESP - CEQEF",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Pedro Valls",nf:1},
+    ],
+    pb: [
+      {n:"EAESP - ASDI",tam:"G",atend:"Giovanna Linck",focais:"Camila Figueiredo; Lissandra Cafuoco",nf:2},
+      {n:"EAESP - Alumni EAESP",tam:"G",atend:"Giovanna Linck",focais:"Camila Figueiredo; Lissandra Cafuoco",nf:2},
+      {n:"EESP - FGV Clima",tam:"G",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Amanda Schutze",nf:2},
+      {n:"EESP - Geoeconomia",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Vera Thorstensen",nf:2},
+    ],
+    d: [
+      {n:"EAESP - EMBA",atend:"Giovanna Linck"},
+      {n:"EAESP - Graduação em AE e AP",tam:"M",atend:"Giovanna Linck",focais:"Profª. Bruna Tsu; Profª. Malyina Leal",nf:2},
+    ],
+    r: [],
+    sr: [
+      {n:"EAESP - CMAPG e CDAPG",tam:"P",atend:"Giovanna Linck",focais:"Profª. ; Profª. Amanda Gross"},
+      {n:"EESP - LEAP",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Lucas Petrone",nf:1},
+      {n:"EESP - Laboratory for Educational Data and Learning Analytics",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Adriana Unger",nf:1},
+      {n:"EESP - Instituições e Desenvolvimento",tam:"P",atend:"Janaina Watanabe/Andrea Lima",focais:"Lara Mesquita/Leonardo Weller",nf:1},
+    ],
+  },
+  df: {
+    mp: [
+      {n:"EPPG - Diretoria",tam:"M",atend:"Gabriela Lemos",focais:"Edson Kenji Kondo e Jailson Saraiva dos Santos Silva",nf:2,obs:"A relação com a escola evoluiu significativamente nos últimos anos, tornando o trabalho mais colaborativo e fluido. Hoje, os projetos acontecem em um ambiente de maior parceria, com abertura para trocas, construção conjunta e alinhamentos mais próximos entre DICOM e Diretoria."},
+      {n:"EPPG - Internacionalização",tam:"P",atend:"Gabriela Lemos",focais:"Edson Kenji Kondo e Jailson Saraiva dos Santos Silva",nf:1,obs:"Relação positiva e colaborativa, com projetos fluindo de forma integrada"},
+      {n:"EPPG - Projetos e Pesquisas",tam:"P",atend:"Gabriela Lemos",focais:"Edson Kenji Kondo, Jailson Saraiva dos Santos Silva e Tânia",nf:1,obs:"Relação positiva e colaborativa, com projetos fluindo de forma integrada"},
+    ],
+    p: [
+      {n:"Administração de Empresas",tam:"M",atend:"Gabriela Lemos",focais:"Marcelo Gagliardi, Sheila Rezende, Bruna Manso e Aline da Mata",nf:1,obs:"Ainda existem pontos de atenção relacionados à organização, alinhamento de prazos e fluxo de aprovação, o que acaba gerando refações e retrabalhos recorrentes. Porém, a percepção é de evolução no relacionamento e maior abertura para construção conjunta das demandas e soluções."},
+      {n:"Administração Pública",tam:"M",atend:"Gabriela Lemos",focais:"Wilson Nobre, Ana Rita de Amorim  Bruna Manso e Aline da Mata",nf:1,obs:"Ainda existem pontos de atenção relacionados à organização, alinhamento de prazos e fluxo de aprovação, o que acaba gerando refações e retrabalhos recorrentes. Porém, a percepção é de evolução no relacionamento e maior abertura para construção conjunta das demandas e soluções."},
+      {n:"MPPG",tam:"M",atend:"Gabriela Lemos",focais:"Benjamim Tabak, Brendha Ribeiro, Marley Ribeiro e Lecir Nascimento",nf:1,obs:"Ainda existem pontos de atenção relacionados à organização, alinhamento de prazos e fluxo de aprovação, o que acaba gerando refações e retrabalhos recorrentes. Porém, a percepção é de evolução no relacionamento e maior abertura para construção conjunta das demandas e soluções."},
+      {n:"MPE",tam:"M",atend:"Gabriela Lemos",focais:"Eduardo Borges, Camila Meneses e Caroline Azevedo Araujo",nf:1,obs:"Ainda existem pontos de atenção relacionados à organização, alinhamento de prazos e fluxo de aprovação, o que acaba gerando refações e retrabalhos recorrentes. Porém, a percepção é de evolução no relacionamento e maior abertura para construção conjunta das demandas e soluções."},
+      {n:"DPE",tam:"M",atend:"Gabriela Lemos",focais:"Eduardo Borges, Camila Meneses e Caroline Azevedo Araujo",nf:1,obs:"Ainda existem pontos de atenção relacionados à organização, alinhamento de prazos e fluxo de aprovação, o que acaba gerando refações e retrabalhos recorrentes. Porém, a percepção é de evolução no relacionamento e maior abertura para construção conjunta das demandas e soluções."},
+      {n:"EPPG - Eventos e Redes",tam:"M",atend:"Gabriela Lemos",focais:"Edson Kenji Kondo, Celina Hikari Uema, Bruna Manso, Aline da Mata, Jailson Silva e Yago Paiva",nf:3,obs:"Ainda existem pontos de atenção relacionados à organização, alinhamento de prazos e fluxo de aprovação, o que acaba gerando refações e retrabalhos recorrentes. Porém, a percepção é de evolução no relacionamento e maior abertura para construção conjunta das demandas e soluções."},
+    ],
+    n: [],
+    pb: [],
+    d: [],
+    r: [],
+    sr: [],
+  },
+  ide: {
+    mp: [
+      {n:"Alta Gestão",tam:"M",atend:"Gabriela Meirinho",focais:"João Lins, Vinicius Farias, Denise Santos e Paula Horácio",nf:3,obs:"A área demonstra abertura para compartilhamento de decisões e construção conjunta, porém exige elevado nível de alinhamento, velocidade de resposta e capacidade consultiva."},
+      {n:"FGV In Company (Comercial)",tam:"G",atend:"Gabriela Meirinho",focais:"João Lins, Vinicius Farias e Denise Santos",nf:3,obs:"Mantém relação próxima e construtiva, com confiança e diálogo frequente. O volume de demandas é elevado e abrange iniciativas de diferentes naturezas, desde ações recorrentes até projetos de maior complexidade. Exige capacidade de priorização, alinhamento contínuo e atuação consultiva para equilibrar necessidades comerciais e direcionamento estratégico da marca."},
+    ],
+    p: [
+      {n:"IDE RIO",tam:"G",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito (IDE Geral); Pedro Pimenta D'Aguiar Silva; Paulo Sergio de Souza Coelho",nf:3,obs:"O relacionamento com o núcleo é bom, sendo uma equipe receptiva às nossas sugestões e contribuindo para o andamento das ações, fornecendo as informações necessárias quando solicitadas. Como ponto de melhoria, apontaria a demora em alguns retornos por e-mail, o que ocasionalmente impacta a agilidade de certos processos."},
+      {n:"Módulos Internacionais",tam:"P",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito ; Vanessa de Oliveira Moizinho ; José Guilherme Machado",nf:2,obs:"O relacionamento entre as áreas é positivo e colaborativo e com comunicação aberta. Há alinhamento de objetivos e engajamento das partes na construção conjunta de alternativas e soluções que agreguem aos resultados."},
+      {n:"CMD Live (RJ + Gerência de Planejamento Comercial EaD)",tam:"M",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito (IDE Geral); Pedro Pimenta D'Aguiar Silva ; Marcio Carlos Diniz Sousa ; Maria Fernanda de Melo; Patricia Christine Ferreira Soares",nf:3,obs:"O envio recorrente de atualizações na planilha de ofertas demanda atenção e priorização da equipe, devido à necessidade de alinhamento rápido com a agência dentro da campanha unificada. A entrada frequente de novos cursos também exige agilidade na aprovação de novas estruturas, de forma a garantir a atualização das campanhas e a continuidade das ações de divulgação sem impactos nos resultados."},
+      {n:"Eventos Unificados",tam:"M",atend:"Daniela Vaslin Miranda",focais:"Vanessa de Oliveira Moizinho ; Jessica Barbosa Alves",nf:3,obs:"O relacionamento é de muita parceria. Embora exista a expectativa de realização de dois webinars por mês, ao longo deste ano observamos uma redução nesse volume, com uma média de aproximadamente um webinar mensal. Ainda assim, trata-se de uma iniciativa que demanda um esforço operacional relevante, uma vez que envolve diversas etapas interdependentes: criação do link de inscrição, desenvolvimento de peças de divulgação, impulsionamento, criação de base HUB, disparos de e-mail marketing e SMS, além de divulgação na imprensa e no FGV Notícias. Por reunir diferentes frentes de atuação e exigir alinhamento com várias horizontais, as ações relacionadas aos webinars acabam demandando uma dedicação maior da equipe quando comparada a outros núcleos."},
+      {n:"Redes Sociais EDEX",tam:"M",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito ; Vanessa de Oliveira Moizinho ; Jessica Barbosa Alves",nf:3,obs:"O relacionamento com o núcleo é muito positivo, com uma dinâmica de parceria e colaboração. Existe abertura para que o Marketing atue de forma propositiva, sugerindo pautas de divulgação nas redes sociais EDEX. Além disso, o núcleo frequentemente busca nossa orientação sobre as melhores estratégias e abordagens das ações, demonstrando confiança no trabalho e na expertise da equipe. Acaba gerando um volume maior em relação a outras demandas por envolver pesquisa, briefing para o time de impulsionamento, além de segmentações assertivas e controle de budget."},
+      {n:"CMD Online (RJ + Gerência de Planejamento Comercial EaD)",tam:"G",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito (IDE Geral); Pedro Pimenta D'Aguiar Silva ; Marcio Carlos Diniz Sousa ; Maria Fernanda de Melo; Ana Carla Elguesabal Dias",nf:4,obs:"O relacionamento com o núcleo é próximo e colaborativo. Existe uma expectativa constante de crescimento dos resultados, especialmente na modalidade online, impulsionada pelo desempenho positivo observado em anos anteriores e pelas metas estratégicas da unidade atualmente. O núcleo acompanha de perto os indicadores e mantém um diálogo frequente com a nossa equipe sobre oportunidades de otimização e de melhores resultados, o que temos tentado de forma contínua."},
+      {n:"Especializações (MBA e Pós) Online e Live  ( Gerência de Planejamento Comercial EaD)",tam:"P",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito (IDE Geral); Marcio Carlos Diniz Sousa ; Maria Fernanda de Melo",nf:2,obs:"O IDE passou por um processo de reestruturação organizacional, incluindo mudanças em sua equipe, o que resultou na redefinição de prioridades e necessidades da área. Nesse contexto, o foco desta frente passou a concentrar-se principalmente nos produtos das modalidades Online e Live, bem como em estratégias voltadas ao fortalecimento dos resultados desses portfólios. O relacionamento permanece colaborativo e pautado pela troca aberta de informações, com alinhamento entre as equipes e disposição conjunta para desenvolver ações aderentes aos objetivos atuais do negócio."},
+      {n:"IDE Rede",tam:"G",atend:"Daniela Vaslin Miranda",focais:"Sandro Alan; Natalia da Silva Caldas Brito ; Vanessa de Oliveira Moizinho ; José Guilherme Machado ; Jessica Barbosa Alves",nf:3,obs:"Em função das mudanças na estrutura do IDE, incluindo a saída de Luiz Ernesto Migliora da diretoria da Rede, observou-se uma redução no volume de demandas direcionadas à DICOM. Ainda assim, o relacionamento permanece positivo e colaborativo, com manutenção do diálogo e atuação proativa na proposição de iniciativas alinhadas às necessidades da Rede Conveniada, reconhecendo sua relevância estratégica para os resultados do IDE. Há oportunidade para ampliar a integração e a participação da DICOM em projetos e ações junto ao IDE, retomando um nível de atuação mais próximo ao observado anteriormente."},
+      {n:"IDE SP",tam:"G",atend:"Gabriela Meirinho",focais:"Vanessa Lopes e Luana Clestrino",nf:2,obs:"O relacionamento é colaborativo, com bom nível de confiança e abertura para troca de informações. Há alinhamento entre as áreas e disposição mútua para construção conjunta de soluções. As demandas apresentam complexidade moderada e exigem acompanhamento próximo."},
+      {n:"Segurança Pública e Corporativa",tam:"M",atend:"Gabriela Meirinho",focais:"Marcio Colmerauer e Denise Santos",nf:2,obs:"A DSPC mantém um relacionamento de parceria com abertura para alinhamentos e construção conjunta de soluções. As demandas estão majoritariamente relacionadas à estruturação da comunicação da área, resultando em projetos de maior porte e complexidade, como desenvolvimento de sites, podcasts, etc. Sendo uma área com impacto relevante para o posicionamento institucional da FGV, demanda acompanhamento próximo, alinhamento contínuo de expectativas e gestão cuidadosa dos diferentes stakeholders envolvidos. Além da interlocução padrão com a vertical, em alguma ocasiões há interação direta com as horizontais, especialmente Criação e Imprensa. Embora essa dinâmica não represente um problema, exige coordenação estruturada entre as equipes para garantir alinhamento, consistência de comunicação e eficiência na execução das entregas."},
+      {n:"IDE DF (MBA / Pós/CM/Conselheiros)",tam:"G",atend:"Gabriela Lemos",focais:"Sirley Camilo da Silva, Bruno Richelieu Lima de Andrade, Any Margarete de Jesus e Damiana Tomaz de Sousa",nf:2,obs:"A relação com o núcleo é, em geral, positiva e pautada pela parceria e pelo trabalho conjunto. Trata-se de um núcleo que valoriza proximidade, acompanhamento frequente das atividades e alinhamento constante das ações. Quando os resultados não atingem as expectativas, a responsabilidade tende a ser direcionada à DICOM, o que gera necessidade frequente de contextualização dos indicadores, esclarecimento de responsabilidades compartilhadas e mediação das discussões. Nessas situações, é necessário reforçar uma visão mais integrada dos fatores que impactam os resultados, como composição do portfólio, investimentos, esforço comercial, características do mercado local e demais variáveis de negócio."},
+    ],
+    n: [
+      {n:"IDE - Diretoria",tam:"G",atend:"Rafael de Albuquerque Fernandes",focais:"Luiz Migliora",nf:1},
+      {n:"FIFA (DGA)",tam:"P",atend:"Daniela Vaslin Miranda",focais:"Márcio Felipe Peres de Souza; Vitor Araújo de Oliveira; Maria Fernanda de Melo ; Larissa Cristine Pinto da Silva",nf:2,obs:"As interações com o núcleo ocorrem de forma pontual, principalmente relacionadas à reserva de espaços para eventos e solicitações de disparos de SMS. O volume dessas demandas é baixo e não gera impactos na capacidade de atendimento dos demais núcleos."},
+      {n:"OCW (Cursos gratuitos)",tam:"P",atend:"Daniela Vaslin Miranda",focais:"Ana Carla Elguesabal Dias",obs:"O volume de demandas é quase inexistente, visto que as principais ações são consultas da própria equipe de Marketing. As interações com o núcleo concentram-se no alinhamento de cronograma de publicação nas redes, divulgação de cursos gratuitos por e-mail marketing e WhatsApp, o que não demanda muito esforço do nosso time."},
+      {n:"FGV Online Prêmio (DGA)",tam:"P",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito (IDE Geral); Vanessa de Oliveira Moizinho",nf:2,obs:"As interações com o núcleo têm acontecido no âmbito da participação do IDE no Prêmio Top Of Mind, contando com pontos focais colaborativos, engajados e rápidos nos retornos necessários. Essa agilidade tem contribuído para o bom andamento das ações e para a execução eficiente das demandas relacionadas ao projeto."},
+    ],
+    pb: [],
+    d: [
+      {n:"IDE BH",tam:"G",atend:"Daniela Vaslin Miranda",focais:"Natalia da Silva Caldas Brito ; Elaine Sampaio Teles Barbosa; Lucas Prudencio Coutinho",nf:3,obs:"O relacionamento com o núcleo apresenta uma dinâmica mais exigente e reativa, muito em função das necessidades comerciais e das expectativas criadas em relação aos resultados, em especial comparados ao histórico do produto MBA, majoritariamente. Embora as campanhas apresentem bom desempenho, no geral, a necessidade de fechamento de turmas em volumes considerados ideais, aliada ao menor orçamento disponível em comparação a períodos anteriores, tem gerado uma cobrança praticamente diária sobre cursos prioritários. O time tem contribuído com ações para otimizar os resultados por meio de reuniões com o núcleo, com a agência e acompanhamento constante da campanha, fazendo o possível dentro do contexto e dos recursos disponíveis. Além do MBA, também estamos tocando campanhas de Pós-Graduação e Curta e Média Presencial, o que demanda maior esforço da equipe."},
+      {n:"IDE Campinas (MBA/Pós/CM)",tam:"G",atend:"Gabriela Meirinho",focais:"Cláudia Santiago e Izabel Moura",nf:2,obs:"O relacionamento com o núcleo demanda elevado esforço de alinhamento e gestão de expectativas. Há recorrente associação entre resultados comerciais e a atuação do Marketing, desconsiderando fatores estruturais adicionais que impactam a performance da regional, como budget disponível, mix de portfólio, estratégia de preços e condições de mercado. A interação é predominantemente reativa e orientada à cobrança de resultados, gerando necessidade frequente de mediação, contextualização de indicadores e esclarecimento de responsabilidades compartilhadas."},
+    ],
+    r: [],
+    sr: [],
+  },
+};
+const VERTICAL_LABELS = {rj:"Unidades e Escolas - RJ", sp:"Unidades e Escolas - SP", df:"Unidades e Escolas - BSB", ide:"IDE"};
+
+const NIVEL_STYLES = {
+  mp: {fill:"#2E9B6E", stroke:"#1E7A52", txt:"#fff", border:"#2E9B6E", label:"Muito Parceiro"},
+  p:  {fill:"#4A8FC4", stroke:"#2E6E9E", txt:"#fff", border:"#4A8FC4", label:"Parceiro"},
+  n:  {fill:"#8B7EC8", stroke:"#6B5EAA", txt:"#fff", border:"#8B7EC8", label:"Neutro"},
+  pb: {fill:"#C84040", stroke:"#A02020", txt:"#fff", border:"#C84040", label:"Problemático"},
+  d:  {fill:"#D45A30", stroke:"#B03818", txt:"#fff", border:"#D45A30", label:"Difícil"},
+  r:  {fill:"#909090", stroke:"#686868", txt:"#fff", border:"#909090", label:"Sem Relacionamento"},
+  sr: {fill:"#909090", stroke:"#686868", txt:"#fff", border:"#909090", label:"Sem Relacionamento"},
+};
+
+/* ═══ RENDER CARDS ═══ */
+function renderCards() {
+  for (const [vert, levels] of Object.entries(AREAS_DATA)) {
+    for (const [lvl, areas] of Object.entries(levels)) {
+      const container = document.getElementById(`${vert}-${lvl}`);
+      if (!container) continue;
+      const st = NIVEL_STYLES[lvl];
+      if (lvl === 'sr') {
+        areas.forEach(a => {
+          const chip = document.createElement('div');
+          chip.className = 'sem-chip';
+          chip.innerHTML = '<strong>' + a.n + '</strong>' + (a.obs ? '<br><span style="font-size:9px;color:#999">' + a.obs + '</span>' : '');
+          container.appendChild(chip);
+        });
+      } else {
+        areas.forEach(a => {
+          const card = document.createElement('div');
+          card.className = 'area-card';
+          card.style.borderLeftColor = st.border;
+          card.innerHTML = `
+            <div class="area-card-name">${a.n} ${a.tam ? `<span class="area-card-size">${a.tam}</span>` : ''}</div>
+            <div class="area-card-focal">Focal: <strong>${a.focais || '—'}</strong>${a.nf ? `<span class="area-card-nf"> · ${a.nf} ideal</span>` : ''}</div>
+            <div class="area-card-obs">${a.obs || ''}</div>
+            <div class="area-card-atend">Atend: ${a.atend || '—'}</div>`;
+          card.addEventListener('click', () => openPanel(a, vert, lvl, st));
+          container.appendChild(card);
+        });
+      }
+    }
+  }
+}
+
+/* ═══ PANEL ═══ */
+function openPanel(area, vert, lvl, st) {
+  const panel = document.getElementById('area-panel');
+  document.getElementById('ap-nivel').textContent = st.label.toUpperCase();
+  document.getElementById('ap-nivel').style.color = st.fill;
+  document.getElementById('ap-name').textContent = area.n;
+  document.getElementById('ap-vertical').textContent = VERTICAL_LABELS[vert] || vert.toUpperCase();
+  document.getElementById('ap-atend').textContent = area.atend || '—';
+  document.getElementById('ap-focal').textContent = area.focais || '—';
+  document.getElementById('ap-nfocal').textContent = area.nf ? `${area.nf} ponto(s) focal(is)` : '—';
+  document.getElementById('ap-obs').textContent = area.obs || '—';
+  document.querySelector('.ap-header').style.borderBottom = '3px solid ' + st.stroke;
+  panel.classList.add('open');
+  document.getElementById('panel-overlay').classList.add('open');
+}
+
+function closePanel() {
+  document.getElementById('area-panel').classList.remove('open');
+  document.getElementById('panel-overlay').classList.remove('open');
+}
+document.getElementById('ap-close-btn').addEventListener('click', closePanel);
+document.getElementById('panel-overlay').addEventListener('click', closePanel);
+
+
+/* ═══ CONSOLIDADO ═══ */
+(function(){
+  const grid = document.getElementById('consol-grid');
+  // Count from data
+  const counts = {mp:0, p:0, n:0, pb:0, d:0, r:0, sr:0};
+  for(const levels of Object.values(AREAS_DATA)){
+    for(const [lvl, areas] of Object.entries(levels)){
+      if(counts[lvl]!==undefined) counts[lvl]+=areas.length;
+    }
+  }
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  const order = [
+    {key:'mp',label:'Muito Parceiro',   fill:'#2E9B6E',stroke:'#1E7A52',txt:'#fff'},
+    {key:'p', label:'Parceiro',         fill:'#4A8FC4',stroke:'#2E6E9E',txt:'#fff'},
+    {key:'n', label:'Neutro',           fill:'#8B7EC8',stroke:'#6B5EAA',txt:'#fff'},
+    {key:'pb',label:'Problemático',     fill:'#C84040',stroke:'#A02020',txt:'#fff'},
+    {key:'d', label:'Difícil',          fill:'#D45A30',stroke:'#B03818',txt:'#fff'},
+    {key:'sr',label:'Sem Relacionamento',fill:'#909090',stroke:'#616161',txt:'#2A2A2A'},
+  ];
+  // Largest Remainder Method — garante soma exata de 100%
+  const rawPcts = {};
+  order.forEach(d => { rawPcts[d.key] = (counts[d.key]||0) / total * 100; });
+  const floored = {};
+  order.forEach(d => { floored[d.key] = Math.floor(rawPcts[d.key]); });
+  const diff = 100 - order.reduce((s,d) => s + floored[d.key], 0);
+  const sorted = order.slice().sort((a,b) => (rawPcts[b.key]-floored[b.key]) - (rawPcts[a.key]-floored[a.key]));
+  sorted.slice(0, diff).forEach(d => { floored[d.key] += 1; });
+
+  order.forEach(d=>{
+    const cnt = counts[d.key]||0;
+    const pct = floored[d.key];
+    const card = document.createElement('div');
+    card.className = 'consol-card';
+    card.innerHTML = `
+      <div class="consol-top">
+        <div class="consol-ball" style="width:52px;height:52px;background:${d.fill};border-color:${d.stroke};color:${d.txt};font-size:20px">${cnt}</div>
+        <div class="consol-info">
+          <div class="consol-lbl">${d.label}</div>
+          <div class="consol-pct">${pct}% do total · ${cnt} áreas</div>
+        </div>
+      </div>
+      <div class="pbar-bg"><div class="pbar-fill" style="width:${Math.min(Math.round(pct/40*100),100)}%;background:${d.fill}"></div></div>`;
+    grid.appendChild(card);
+  });
+})();
+
+/* ═══ BUBBLE MAP RENDERING ═══ */
+(function() {
+  // Nivel color map for bubbles (using colors from mapa_relacionamento_dicom)
+  const BNIVEL = {
+    mp: { fill: '#2E9B6E', cls: 'Muito Parceiro' },
+    p:  { fill: '#4A8FC4', cls: 'Parceiro' },
+    n:  { fill: '#8B7EC8', cls: 'Neutro' },
+    pb: { fill: '#C84040', cls: 'Problemático' },
+    d:  { fill: '#D45A30', cls: 'Difícil' },
+    r:  { fill: '#909090', cls: 'Reativo' },
+    sr: { fill: '#909090', cls: 'Sem relacionamento' },
+  };
+  const SIZE_MAP = { G: 72, M: 56, P: 44 };
+  const VERT_IDS = { rj: 'bv-rj', sp: 'bv-sp', ide: 'bv-ide', df: 'bv-df' };
+
+  function showBTip(evt, name, cls, atend, tam, obs, color) {
+    const tip = document.getElementById('bmap-tooltip');
+    document.getElementById('btt-name').textContent = name;
+    const nivelEl = document.getElementById('btt-nivel');
+    nivelEl.textContent = cls.toUpperCase();
+    nivelEl.style.color = color;
+    document.getElementById('btt-atend').textContent = atend || '—';
+    document.getElementById('btt-size').textContent = tam || '—';
+    document.getElementById('btt-obs').textContent = obs || '';
+    tip.classList.add('visible');
+    moveBTip(evt);
+  }
+  function moveBTip(evt) {
+    const tip = document.getElementById('bmap-tooltip');
+    let x = evt.clientX + 14, y = evt.clientY - 20;
+    if (x + 250 > window.innerWidth) x = evt.clientX - 260;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  function hideBTip() {
+    document.getElementById('bmap-tooltip').classList.remove('visible');
+  }
+
+  function renderBubbles() {
+    for (const [vert, levels] of Object.entries(AREAS_DATA)) {
+      const gridId = VERT_IDS[vert];
+      if (!gridId) continue;
+      const grid = document.getElementById(gridId);
+      if (!grid) continue;
+      for (const [lvl, areas] of Object.entries(levels)) {
+        const ni = BNIVEL[lvl];
+        if (!ni) continue;
+        areas.forEach(area => {
+          const sz = SIZE_MAP[area.tam] || 44;
+          const div = document.createElement('div');
+          div.className = 'bubble';
+          div.setAttribute('data-class', ni.cls);
+          div.style.width = sz + 'px';
+          div.style.height = sz + 'px';
+          div.style.background = ni.fill;
+          // label: truncate long names
+          const name = area.n;
+          const label = document.createElement('div');
+          label.className = 'bubble-label';
+          label.textContent = name.length > 13 ? name.slice(0, 12) + '…' : name;
+          div.appendChild(label);
+          div.addEventListener('mouseenter', (e) => showBTip(e, name, ni.cls, area.atend, area.tam, area.obs, ni.fill));
+          div.addEventListener('mousemove', moveBTip);
+          div.addEventListener('mouseleave', hideBTip);
+          div.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openPanel(area, vert, lvl, NIVEL_STYLES[lvl]);
+          });
+          grid.appendChild(div);
+        });
+      }
+    }
+  }
+
+  window.filterBubbles = function(cls, btn) {
+    document.querySelectorAll('.bubble-filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#bubble-map-panel .bubble').forEach(b => {
+      if (cls === 'all' || b.getAttribute('data-class') === cls) {
+        b.style.opacity = '1';
+        b.style.transform = '';
+      } else {
+        b.style.opacity = '0.15';
+      }
+    });
+  };
+
+  renderBubbles();
+})();
+/* ═══ RENDER CARDS ═══ */
+renderCards();
+
+/* ═══ NAV ACTIVE ═══ */
+window.addEventListener('scroll',function(){
+  const ids=['capa','mapa','rj','sp','df','ide','consolidado'];
+  const navLinks=document.querySelectorAll('.topnav a');
+  let cur='';
+  ids.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=80)cur='#'+id;});
+  navLinks.forEach(a=>{a.classList.remove('active');if(a.getAttribute('href')===cur)a.classList.add('active');});
+});
+</script>
+</body>
+</html>
